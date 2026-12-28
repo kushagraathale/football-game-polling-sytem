@@ -22,6 +22,7 @@
   --sky-ink: #08254a;
   --peach: var(--ds-background-accent-orange-subtle);
   --peach-ink: #3f1d00;
+  --badge: 0px;
   --gap: var(--ds-space-100);
   --edge: var(--ds-space-200);
   --font: 'Outfit', 'Avenir Next', system-ui, sans-serif;
@@ -29,6 +30,8 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Webflow pins its badge to the bottom right of the live page, so keep buttons clear of it. */
+body:has(> [href*='utm_campaign=brandjs']) { --badge: 40px; }
 html { background: var(--night); -webkit-text-size-adjust: 100%; }
 
 body {
@@ -104,7 +107,7 @@ a { color: inherit; }
 .brand { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; line-height: 44px; }
 .nav { display: flex; gap: 4px; }
 
-main { flex: 1; display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 10px var(--edge) calc(var(--edge) + env(safe-area-inset-bottom)); }
+main { flex: 1; display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 10px var(--edge) calc(var(--edge) + var(--badge) + env(safe-area-inset-bottom)); }
 main.game .field { margin-inline: calc(var(--edge) * -1); }
 main.narrow { max-width: 560px; margin-inline: auto; gap: 14px; }
 
@@ -227,7 +230,7 @@ a.row:hover { background: var(--soft); }
 .people button:hover { background: var(--solid); }
 .people .dot { flex: none; width: 36px; height: 36px; font-size: 14px; }
 .people .detail { font-weight: 400; }
-main.join .large { position: sticky; bottom: calc(var(--edge) + env(safe-area-inset-bottom)); margin-top: auto; flex: none; box-shadow: 0 0 0 10px var(--night), 0 -20px 30px 10px var(--night); }
+main.join .large { position: sticky; bottom: calc(var(--edge) + var(--badge) + env(safe-area-inset-bottom)); margin-top: auto; flex: none; box-shadow: 0 0 0 10px var(--night), 0 -20px 30px 10px var(--night); }
 
 /* ---- rating ----------------------------------------------------------------------- */
 
@@ -292,13 +295,13 @@ main.join .large { position: sticky; bottom: calc(var(--edge) + env(safe-area-in
   .scene::after { display: none; }
   .topbar { padding-inline: 32px; }
   .topbar, main.wide { max-width: 1600px; width: 100%; margin-inline: auto; }
-  main.wide { flex-direction: row; align-items: flex-end; gap: 12px; padding: 0 32px 28px; }
+  main.wide { flex-direction: row; align-items: flex-end; gap: 12px; padding: 0 32px calc(28px + var(--badge)); }
   main.wide .field { align-self: stretch; min-height: 560px; margin: 24px 0 8px; }
   .column { flex: 0 0 340px; display: flex; flex-direction: column; gap: 16px; }
   .column h1 { font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; }
   .column .headline p { margin-top: 12px; }
   .column .panel:last-child h2 { font-size: 20px; }
-  .side { flex: 0 0 310px; max-height: calc(100dvh - 120px); overflow-y: auto; }
+  .side { flex: 0 0 310px; max-height: calc(100dvh - 120px - var(--badge)); overflow-y: auto; }
   .side h3 + .roster { margin-top: -6px; }
 }
 
