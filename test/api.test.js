@@ -40,11 +40,17 @@ test('full game flow: onboard, poll, teams, play, rate', async () => {
   const early = await call('POST', `/api/events/${id}/complete`, { playerId: players[0].id });
   assert.equal(early.status, 409);
 
+  const notOrganiser = await call('POST', `/api/events/${id}/teams`, { playerId: players[1].id });
+  assert.equal(notOrganiser.status, 403);
+
   const teams = await call('POST', `/api/events/${id}/teams`, { playerId: players[0].id });
   assert.equal(teams.status, 200);
   assert.equal(teams.body.teams.a.length, 9);
   assert.equal(teams.body.teams.b.length, 9);
   assert.equal(teams.body.teams.stale, false);
+
+  const notYours = await call('POST', `/api/events/${id}/complete`, { playerId: players[1].id });
+  assert.equal(notYours.status, 403);
 
   const done = await call('POST', `/api/events/${id}/complete`, { playerId: players[0].id });
   assert.equal(done.body.status, 'completed');
@@ -59,6 +65,9 @@ test('full game flow: onboard, poll, teams, play, rate', async () => {
   const outOfRange = await call('POST', `/api/events/${id}/ratings`, { raterId: players[0].id, ratings: { [players[1].id]: 11 } });
   assert.equal(outOfRange.status, 400);
 
+  const empty = await call('POST', `/api/events/${id}/ratings`, { raterId: players[0].id, ratings: {} });
+  assert.equal(empty.status, 400);
+
   const rated = await call('POST', `/api/events/${id}/ratings`, { raterId: players[0].id, ratings: { [players[1].id]: 10, [players[2].id]: 2 } });
   assert.equal(rated.status, 200);
   assert.deepEqual(rated.body.ratedBy, [players[0].id]);
@@ -68,6 +77,11 @@ test('full game flow: onboard, poll, teams, play, rate', async () => {
   assert.ok(find(players[1].id).rating > 60);
   assert.ok(find(players[2].id).rating < 60);
   assert.equal(find(players[17].id).games, 0);
+  assert.equal(find(players[1].id).age, undefined);
+
+  const mine = (await call('GET', `/api/players?me=${players[1].id}`)).body;
+  assert.equal(mine.find((p) => p.id === players[1].id).age, 21);
+  assert.equal(mine.find((p) => p.id === players[2].id).age, undefined);
 });
 
 test('unknown routes and bad JSON are rejected cleanly', async () => {

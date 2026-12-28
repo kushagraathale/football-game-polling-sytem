@@ -7,24 +7,27 @@ import '../client/styles.css';
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Matchday · 9-a-side</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gameday, 9-a-side</title>
+    <meta name="theme-color" content="#0c140f" />
     <meta name="description" content="Organise 9-a-side football: poll for games, balanced teams, peer ratings." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <div id="scene" class="scene" data-scene="plain" aria-hidden="true"><div class="scene-image"></div></div>
     <header class="topbar">
-      <a href="#/" class="brand"><span class="brand-ball">⚽</span><span class="brand-text">Matchday</span></a>
-      <nav id="nav" class="nav" hidden>
-        <a href="#/" data-nav="games">Games</a>
-        <a href="#/players" data-nav="players">Players</a>
-        <a href="#/me" data-nav="me" id="nav-me">Me</a>
+      <a href="#/" class="brand">Gameday</a>
+      <nav id="nav" class="nav" aria-label="Main" hidden>
+        <a class="pill" href="#/" data-nav="games">Games</a>
+        <a class="pill" href="#/players" data-nav="players">Squad</a>
+        <a class="pill" href="#/me" data-nav="me">Me</a>
       </nav>
     </header>
-    <main id="app" class="container" aria-live="polite"></main>
+    <main id="app"><p class="message">Loading…</p></main>
+    <dialog id="sheet" class="sheet"></dialog>
     <div id="toast" class="toast" role="status" hidden></div>
     <script>
       import '../client/app.js';
