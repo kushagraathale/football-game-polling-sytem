@@ -72,6 +72,11 @@ function requirePlayer(data, id) {
   return data.players.find((p) => p.id === id) ?? fail(400, 'Unknown player — please sign in again');
 }
 
+function requireOrganiser(data, event, id) {
+  requirePlayer(data, id);
+  if (event.createdBy !== id) fail(403, 'Only the organiser can do this');
+}
+
 function presentEvent(data, event, me) {
   const players = playersById(data);
   const roster = buildRoster(event, players);
@@ -100,8 +105,11 @@ function presentEvent(data, event, me) {
 
 // ---- players -------------------------------------------------------------------
 
-function listPlayers({ data }) {
-  return scoredPlayers(data).sort((p, q) => q.rating - p.rating || p.name.localeCompare(q.name));
+function listPlayers({ data, query }) {
+  const me = query.get('me');
+  // Ages are only for the player themselves: nobody else's profile shows one.
+  const visible = ({ age, ...player }) => (player.id === me ? { ...player, age } : player);
+  return scoredPlayers(data).map(visible).sort((p, q) => q.rating - p.rating || p.name.localeCompare(q.name));
 }
 
 function createPlayer({ data, body }) {
@@ -181,7 +189,7 @@ function poll({ data, params: [id], body }) {
 function generateTeams({ data, params: [id], body }) {
   const event = findEvent(data, id);
   if (event.status === 'completed') fail(409, 'This game has already been played');
-  requirePlayer(data, body.playerId);
+  requireOrganiser(data, event, body.playerId);
   const { confirmed } = buildRoster(event, playersById(data));
   if (confirmed.length < 2) fail(409, 'Need at least 2 players to make teams');
   const strip = ({ id: pid, name, position, rating, guest, slot }) => ({ id: pid, name, position, rating, guest, slot });
@@ -192,7 +200,7 @@ function generateTeams({ data, params: [id], body }) {
 
 function completeEvent({ data, params: [id], body }) {
   const event = findEvent(data, id);
-  requirePlayer(data, body.playerId);
+  requireOrganiser(data, event, body.playerId);
   if (event.status === 'completed') fail(409, 'Already marked as played');
   if (!event.teams) fail(409, 'Make the teams before marking the game as played');
   event.status = 'completed';
@@ -217,6 +225,7 @@ function submitRatings({ data, params: [id], body }) {
     }
     clean[targetId] = score;
   }
+  if (!Object.keys(clean).length) fail(400, 'Rate at least one player');
   event.ratings ??= {};
   event.ratings[body.raterId] = clean;
   return presentEvent(data, event, body.raterId);
